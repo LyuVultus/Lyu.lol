@@ -84,12 +84,11 @@ entry.hidden = false;
 document.querySelector("#enter").addEventListener("click", () => {
   entry.hidden = true;
   profile.hidden = false;
-  profile.classList.add("revealed");
   document.body.classList.replace("awaiting-entry", "has-entered");
   document.querySelector("#name").focus({ preventScroll: true });
   void playTrack();
-  connectDiscordStatus();
-});
+  connectDiscordPresence();
+}, { once: true });
 
 const discordId = "1574120519198974124";
 const avatar = document.querySelector(".avatar");
@@ -117,48 +116,61 @@ const activityLabels = new Map([
   [5, "Competindo"],
 ]);
 
-function renderDiscordActivities(presence) {
-  const rows = [];
-  const spotify = presence.spotify;
-  const hasSpotifyTrack = presence.listening_to_spotify === true && typeof spotify?.song === "string" && spotify.song.trim();
+function createActivityEntry(label, name, artist) {
+  const entry = document.createElement("li");
+  const type = document.createElement("span");
+  type.className = "activity-type";
+  type.textContent = label;
+  const title = document.createElement("span");
+  title.className = "activity-title";
+  title.textContent = name;
+  entry.append(type, title);
 
-  if (hasSpotifyTrack) {
-    rows.push(["Ouvindo no Spotify", spotify.song, spotify.artist]);
+  if (typeof artist === "string" && artist.trim()) {
+    const detail = document.createElement("span");
+    detail.className = "activity-artist";
+    detail.textContent = artist;
+    entry.append(detail);
   }
 
-  const activities = Array.isArray(presence.activities) ? presence.activities : [];
-  for (const item of activities) {
-    const label = activityLabels.get(item?.type);
-    if (!label || typeof item.name !== "string" || !item.name.trim()) continue;
-    if (item.type === 2 && item.name === "Spotify" && hasSpotifyTrack) continue;
-    rows.push([label, item.name]);
-  }
-
-  const entries = rows.map(([label, name, artist]) => {
-    const entry = document.createElement("li");
-    const type = document.createElement("span");
-    type.className = "activity-type";
-    type.textContent = label;
-    const title = document.createElement("span");
-    title.className = "activity-title";
-    title.textContent = name;
-    entry.append(type, title);
-    if (typeof artist === "string" && artist.trim()) {
-      const detail = document.createElement("span");
-      detail.className = "activity-artist";
-      detail.textContent = artist;
-      entry.append(detail);
-    }
-    return entry;
-  });
-
-  activityList.replaceChildren(...entries);
-  activity.hidden = entries.length === 0;
+  return entry;
 }
 
-function connectDiscordStatus() {
+function renderDiscordActivities({ spotify, listening_to_spotify, activities } = {}) {
+  const entries = document.createDocumentFragment();
+  const hasSpotifyTrack = listening_to_spotify === true && typeof spotify?.song === "string" && spotify.song.trim() !== "";
+  if (hasSpotifyTrack) {
+    entries.append(createActivityEntry("Ouvindo no Spotify", spotify.song, spotify.artist));
+  }
+
+  if (Array.isArray(activities)) {
+    for (const item of activities) {
+      const label = activityLabels.get(item?.type);
+      if (!label || typeof item.name !== "string" || !item.name.trim()) continue;
+      if (hasSpotifyTrack && item.type === 2 && item.name === "Spotify") continue;
+      entries.append(createActivityEntry(label, item.name));
+    }
+  }
+
+  activityList.replaceChildren(entries);
+  activity.hidden = activityList.childElementCount === 0;
+}
+
+function renderDiscordPresence(presence) {
+  const status = presence.discord_status;
+  if (typeof status !== "string" || !Object.hasOwn(statusLabels, status)) return;
+
+  const label = `Discord: ${statusLabels[status]}`;
+  discordStatus.dataset.status = status;
+  discordStatus.title = label;
+  discordStatus.setAttribute("aria-label", label);
+  discordStatus.hidden = false;
+  renderDiscordActivities(status === "offline" ? undefined : presence);
+}
+
+function connectDiscordPresence() {
   const socket = new WebSocket("wss://api.lanyard.rest/socket");
-  let heartbeat;
+  let heartbeatTimer;
 
   socket.addEventListener("message", ({ data }) => {
     let message;
@@ -170,9 +182,9 @@ function connectDiscordStatus() {
 
     if (message?.op === 1) {
       const interval = message.d?.heartbeat_interval;
-      if (heartbeat || !Number.isFinite(interval) || interval < 1000 || interval > 120000) return;
+      if (heartbeatTimer || !Number.isFinite(interval) || interval < 1000 || interval > 120000) return;
       socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discordId } }));
-      heartbeat = setInterval(() => {
+      heartbeatTimer = setInterval(() => {
         if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
       }, interval);
       return;
@@ -180,21 +192,13 @@ function connectDiscordStatus() {
 
     if (message?.op !== 0 || message.d?.discord_user?.id !== discordId) return;
     if (message.t !== "INIT_STATE" && message.t !== "PRESENCE_UPDATE") return;
-
-    const status = message.d.discord_status;
-    if (typeof status !== "string" || !Object.hasOwn(statusLabels, status)) return;
-    discordStatus.dataset.status = status;
-    const label = `Discord: ${statusLabels[status]}`;
-    discordStatus.title = label;
-    discordStatus.setAttribute("aria-label", label);
-    discordStatus.hidden = false;
-    renderDiscordActivities(status === "offline" ? {} : message.d);
+    renderDiscordPresence(message.d);
   });
 
   socket.addEventListener("close", () => {
-    clearInterval(heartbeat);
+    clearInterval(heartbeatTimer);
     discordStatus.hidden = true;
-    renderDiscordActivities({});
-    setTimeout(connectDiscordStatus, 5000);
+    renderDiscordActivities();
+    setTimeout(connectDiscordPresence, 5000);
   });
 }

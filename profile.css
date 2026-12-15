@@ -72,7 +72,6 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 .identity {
-  position: relative;
   display: grid;
   justify-items: center;
   padding: 2.15rem 1.25rem 2rem;
@@ -142,8 +141,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   .has-entered::before { transition: filter .78s ease, transform .9s cubic-bezier(.2, .75, .25, 1); }
   .play { transition: background-color .2s ease; }
-  .revealed .identity, .revealed .player { animation: reveal .65s cubic-bezier(.2, .75, .25, 1) both; }
-  .revealed .player { animation-delay: .09s; }
+  .has-entered .identity, .has-entered .player { animation: reveal .65s cubic-bezier(.2, .75, .25, 1) both; }
+  .has-entered .player { animation-delay: .09s; }
   #name::before { animation: drift-across-name 4s ease-in-out infinite alternate; }
   #name::after { animation: drift-across-name 5s -2s ease-in-out infinite alternate-reverse; }
   .socials svg { transition: transform .22s cubic-bezier(.2, .75, .25, 1); }
