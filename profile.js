@@ -73,7 +73,22 @@ document.querySelector(".transport").hidden = false;
 audio.hidden = true;
 updateTimeline();
 updatePlayButton();
-void playTrack();
+
+const entry = document.querySelector("#entry");
+const profile = document.querySelector("#profile");
+
+profile.hidden = true;
+document.body.classList.add("awaiting-entry");
+entry.hidden = false;
+
+document.querySelector("#enter").addEventListener("click", () => {
+  entry.hidden = true;
+  profile.hidden = false;
+  profile.classList.add("revealed");
+  document.body.classList.replace("awaiting-entry", "has-entered");
+  document.querySelector("#name").focus({ preventScroll: true });
+  void playTrack();
+});
 
 const share = document.querySelector("#share");
 const shareStatus = document.querySelector("#share-status");

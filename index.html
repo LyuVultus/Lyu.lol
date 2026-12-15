@@ -3,22 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#101012">
   <meta name="description" content="Atrelei e vi Vultus. Perfil e redes de Lyu.">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Lyu">
   <meta property="og:description" content="Atrelei e vi Vultus.">
   <link rel="icon" href="./assets/images/profile-avatar.webp" type="image/webp">
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi%401&amp;display=swap">
   <link rel="stylesheet" href="./profile.css">
   <script src="./profile.js" defer></script>
   <title>Lyu</title>
 </head>
 <body>
-  <main class="profile">
+  <main class="entry" id="entry" hidden>
+    <button class="enter" id="enter" type="button">Clique para entrar</button>
+  </main>
+
+  <main class="profile" id="profile">
     <section class="identity" aria-labelledby="name">
       <img class="avatar" src="./assets/images/profile-avatar.webp" alt="Foto de perfil de Lyu" width="118" height="118">
-      <h1 id="name">Lyu</h1>
+      <h1 id="name" tabindex="-1">Lyu</h1>
       <p class="bio">Atrelei e vi Vultus</p>
       <p class="location">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5a8 8 0 0 0-8 8c0 5.2 7.2 12.2 7.5 12.5a.75.75 0 0 0 1 0c.3-.3 7.5-7.3 7.5-12.5a8 8 0 0 0-8-8Zm0 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>
@@ -41,10 +44,9 @@
     </section>
 
     <section class="player" aria-label="Reprodutor de música">
-      <img class="track-cover" src="./assets/images/vultus-cover.webp" width="64" height="64" alt="">
       <div class="track">
         <p id="track-title">Vultus</p>
-        <audio id="audio" src="./assets/audio/vultus.mp3" autoplay controls></audio>
+        <audio id="audio" src="./assets/audio/vultus.mp3" preload="metadata" controls></audio>
         <div class="transport" hidden>
           <span id="elapsed">0:00</span>
           <input id="seek" type="range" min="0" max="1" value="0" step="0.1" aria-label="Posição na faixa" disabled>
