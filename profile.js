@@ -89,3 +89,11 @@ document.querySelector("#enter").addEventListener("click", () => {
   document.querySelector("#name").focus({ preventScroll: true });
   void playTrack();
 });
+
+const avatar = document.querySelector(".avatar");
+const discordAvatar = new Image();
+discordAvatar.referrerPolicy = "no-referrer";
+discordAvatar.addEventListener("load", () => {
+  avatar.src = discordAvatar.src;
+}, { once: true });
+discordAvatar.src = "https://api.lanyard.rest/1574120519198974124.webp";
