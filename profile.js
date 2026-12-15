@@ -107,6 +107,54 @@ const statusLabels = {
   dnd: "Não perturbe",
   offline: "Offline",
 };
+const activity = document.querySelector(".activity");
+const activityList = document.querySelector(".activity-list");
+const activityLabels = new Map([
+  [0, "Jogando"],
+  [1, "Transmitindo"],
+  [2, "Ouvindo"],
+  [3, "Assistindo"],
+  [5, "Competindo"],
+]);
+
+function renderDiscordActivities(presence) {
+  const rows = [];
+  const spotify = presence.spotify;
+  const hasSpotifyTrack = presence.listening_to_spotify === true && typeof spotify?.song === "string" && spotify.song.trim();
+
+  if (hasSpotifyTrack) {
+    rows.push(["Ouvindo no Spotify", spotify.song, spotify.artist]);
+  }
+
+  const activities = Array.isArray(presence.activities) ? presence.activities : [];
+  for (const item of activities) {
+    const label = activityLabels.get(item?.type);
+    if (!label || typeof item.name !== "string" || !item.name.trim()) continue;
+    if (item.type === 2 && item.name === "Spotify" && hasSpotifyTrack) continue;
+    rows.push([label, item.name]);
+  }
+
+  const entries = rows.map(([label, name, artist]) => {
+    const entry = document.createElement("li");
+    const type = document.createElement("span");
+    type.className = "activity-type";
+    type.textContent = label;
+    const title = document.createElement("span");
+    title.className = "activity-title";
+    title.textContent = name;
+    entry.append(type, title);
+    if (typeof artist === "string" && artist.trim()) {
+      const detail = document.createElement("span");
+      detail.className = "activity-artist";
+      detail.textContent = artist;
+      entry.append(detail);
+    }
+    return entry;
+  });
+
+  activityList.replaceChildren(...entries);
+  activity.hidden = entries.length === 0;
+}
 
 function connectDiscordStatus() {
   const socket = new WebSocket("wss://api.lanyard.rest/socket");
@@ -140,11 +188,13 @@ function connectDiscordStatus() {
     discordStatus.title = label;
     discordStatus.setAttribute("aria-label", label);
     discordStatus.hidden = false;
+    renderDiscordActivities(status === "offline" ? {} : message.d);
   });
 
   socket.addEventListener("close", () => {
     clearInterval(heartbeat);
     discordStatus.hidden = true;
+    renderDiscordActivities({});
     setTimeout(connectDiscordStatus, 5000);
   });
 }
