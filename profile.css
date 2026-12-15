@@ -127,7 +127,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   .has-entered::before { transition: filter .78s ease, transform .9s cubic-bezier(.2, .75, .25, 1); }
-  .share, .play { transition: background-color .2s ease; }
+  .play { transition: background-color .2s ease; }
   .revealed .identity, .revealed .player { animation: reveal .65s cubic-bezier(.2, .75, .25, 1) both; }
   .revealed .player { animation-delay: .09s; }
   #name::before { animation: drift-across-name 4s ease-in-out infinite alternate; }
@@ -156,29 +156,18 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 svg { display: block; fill: currentColor; }
 
 .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: 1.3rem; }
-.socials a, .share, .play {
+.socials a, .play {
   display: grid;
   place-items: center;
 }
-.share, .play {
+.play {
   border: 1px solid #ffffff25;
   border-radius: 50%;
   background: #ffffff0e;
 }
 .socials a { width: 2.75rem; height: 2.75rem; border-radius: .5rem; }
 .socials svg { width: 1.875rem; height: 1.875rem; }
-.share:hover, .play:hover { background: #ffffff16; }
-
-.share { position: absolute; top: .65rem; right: .65rem; width: 2.75rem; height: 2.75rem; color: #c7c7c7; }
-.share svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-#share-status {
-  position: absolute;
-  z-index: 1;
-  top: 3.5rem;
-  right: .7rem;
-  max-width: calc(100% - 1.4rem);
-}
-#share-status:not(:empty) { padding: .6rem .7rem; border-radius: .5rem; background: #292929; font-size: .875rem; }
+.play:hover { background: #ffffff16; }
 
 .player {
   display: grid;

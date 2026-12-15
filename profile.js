@@ -89,30 +89,3 @@ document.querySelector("#enter").addEventListener("click", () => {
   document.querySelector("#name").focus({ preventScroll: true });
   void playTrack();
 });
-
-const share = document.querySelector("#share");
-const shareStatus = document.querySelector("#share-status");
-const shareUrl = () => new URL("./", location.href).href;
-
-if (location.protocol.startsWith("http") && (navigator.share || navigator.clipboard?.writeText)) {
-  share.hidden = false;
-}
-
-share.addEventListener("click", async () => {
-  shareStatus.textContent = "";
-  const url = shareUrl();
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: "Lyu", url });
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    shareStatus.textContent = "Link copiado.";
-  } catch {
-    shareStatus.textContent = "Copie o link na barra de endereço.";
-  }
-});
