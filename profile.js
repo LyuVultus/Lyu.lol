@@ -88,12 +88,63 @@ document.querySelector("#enter").addEventListener("click", () => {
   document.body.classList.replace("awaiting-entry", "has-entered");
   document.querySelector("#name").focus({ preventScroll: true });
   void playTrack();
+  connectDiscordStatus();
 });
 
+const discordId = "1574120519198974124";
 const avatar = document.querySelector(".avatar");
 const discordAvatar = new Image();
 discordAvatar.referrerPolicy = "no-referrer";
 discordAvatar.addEventListener("load", () => {
   avatar.src = discordAvatar.src;
 }, { once: true });
-discordAvatar.src = "https://api.lanyard.rest/1574120519198974124.webp";
+discordAvatar.src = `https://api.lanyard.rest/${discordId}.webp`;
+
+const discordStatus = document.querySelector(".discord-status");
+const statusLabels = {
+  online: "Online",
+  idle: "Ausente",
+  dnd: "Não perturbe",
+  offline: "Offline",
+};
+
+function connectDiscordStatus() {
+  const socket = new WebSocket("wss://api.lanyard.rest/socket");
+  let heartbeat;
+
+  socket.addEventListener("message", ({ data }) => {
+    let message;
+    try {
+      message = JSON.parse(data);
+    } catch {
+      return;
+    }
+
+    if (message?.op === 1) {
+      const interval = message.d?.heartbeat_interval;
+      if (heartbeat || !Number.isFinite(interval) || interval < 1000 || interval > 120000) return;
+      socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discordId } }));
+      heartbeat = setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
+      }, interval);
+      return;
+    }
+
+    if (message?.op !== 0 || message.d?.discord_user?.id !== discordId) return;
+    if (message.t !== "INIT_STATE" && message.t !== "PRESENCE_UPDATE") return;
+
+    const status = message.d.discord_status;
+    if (typeof status !== "string" || !Object.hasOwn(statusLabels, status)) return;
+    discordStatus.dataset.status = status;
+    const label = `Discord: ${statusLabels[status]}`;
+    discordStatus.title = label;
+    discordStatus.setAttribute("aria-label", label);
+    discordStatus.hidden = false;
+  });
+
+  socket.addEventListener("close", () => {
+    clearInterval(heartbeat);
+    discordStatus.hidden = true;
+    setTimeout(connectDiscordStatus, 5000);
+  });
+}

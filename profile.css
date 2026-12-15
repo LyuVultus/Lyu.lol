@@ -80,6 +80,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   text-align: center;
 }
 
+.avatar-frame { position: relative; }
 .avatar {
   display: block;
   width: 7.375rem;
@@ -89,6 +90,19 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   background: #222;
   box-shadow: 0 .4rem 1.2rem #07070975;
 }
+.discord-status {
+  position: absolute;
+  right: 7%;
+  bottom: 7%;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid #141418;
+  border-radius: 50%;
+}
+.discord-status[data-status="online"] { background: #23a55a; }
+.discord-status[data-status="idle"] { background: #f0b232; }
+.discord-status[data-status="dnd"] { background: #f23f43; }
+.discord-status[data-status="offline"] { background: #80848e; }
 
 #name {
   position: relative;
